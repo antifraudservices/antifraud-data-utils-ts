@@ -20,6 +20,8 @@ import {
   eudiPidAgeOverClaimName,
   selectAuthoritativeTenantEndpoint,
   projectEvidenceAttachmentToSchemaOrgMediaObject,
+  proofOfAgeAttribute,
+  projectProofOfAgeMdoc,
   toSchemaOrgEvidenceMediaFlatClaims,
   toIdentityEvidenceTargetFlatClaims,
   workforceIdentityEvidenceStatementJsonSchema,
@@ -69,6 +71,37 @@ const evidenceStatementRequest = Object.freeze({
       checkId: 'urn:check:opaque',
     }]),
   }]),
+})
+
+test('projects only the configured age results for the authenticated holder', () => {
+  const holder = evidenceStatementRequest.subjectReference
+  const age = (threshold, result, sourceSubjectReference = holder) => ({
+    kind: 'predicate', predicate: IdentityPredicateKind.AgeOver,
+    sourceClaimPath: SchemaOrgIdentityClaim.PersonBirthDate, sourceSubjectReference,
+    threshold, result,
+  })
+  const evidence = {
+    ...evidenceStatementRequest, targets: [age(18, true), age(21, false), age(16, true)],
+  }
+  const project = (statement = evidence, thresholds = [21]) =>
+    projectProofOfAgeMdoc({holderReference: holder, statements: [statement], thresholds})
+  assert.deepEqual(project(), {
+    docType: 'eu.europa.ec.av.1',
+    namespaces: {'eu.europa.ec.av.1': {age_over_18: true, age_over_21: false}},
+  })
+  assert.deepEqual(projectProofOfAgeMdoc({holderReference: holder, thresholds: [21],
+    statements: [
+      {...evidence, targets: [age(18, true)]},
+      {...evidence, targets: [age(21, false)]},
+    ],
+  }), project())
+  assert.throws(() => project({...evidence, subjectReference: 'urn:subject:other'}), /holder/u)
+  assert.throws(() => project({...evidence, targets: [age(18, true, 'urn:subject:other')]}), /holder/u)
+  assert.throws(() => project({...evidence, targets: [age(21, true)]}), /missing/u)
+  assert.throws(() => project({...evidence, targets: [...evidence.targets, age(21, true)]}), /conflicting/iu)
+  assert.throws(() => project({...evidence, targets: [age(18, false), age(21, true)]}), /inconsistent/iu)
+  assert.equal(proofOfAgeAttribute(7), 'age_over_07')
+  assert.throws(() => proofOfAgeAttribute(100), /two digits/u)
 })
 
 test('keeps EUDI PID data elements distinct from OpenID Identity Assurance claims', () => {
