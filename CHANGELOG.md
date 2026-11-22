@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.4.6 - 2026-11-22
 
 - Select explicitly reviewed age thresholds for one person without requiring
   an adult-threshold result outside the EU Proof of Age mdoc profile.
