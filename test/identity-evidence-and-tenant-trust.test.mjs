@@ -21,6 +21,7 @@ import {
   selectAuthoritativeTenantEndpoint,
   projectEvidenceAttachmentToSchemaOrgMediaObject,
   proofOfAgeAttribute,
+  projectVerifiedAgeThresholds,
   projectProofOfAgeMdoc,
   toSchemaOrgEvidenceMediaFlatClaims,
   toIdentityEvidenceTargetFlatClaims,
@@ -102,6 +103,16 @@ test('projects only the configured age results for the authenticated holder', ()
   assert.throws(() => project({...evidence, targets: [age(18, false), age(21, true)]}), /inconsistent/iu)
   assert.equal(proofOfAgeAttribute(7), 'age_over_07')
   assert.throws(() => proofOfAgeAttribute(100), /two digits/u)
+
+  const childThresholds = [3, 5, 8, 12, 13]
+  const child = {...evidence, targets: childThresholds.map(threshold => age(threshold, threshold < 13))}
+  assert.deepEqual(projectVerifiedAgeThresholds({
+    holderReference: holder, statements: [child], thresholds: childThresholds,
+  }), Object.fromEntries(childThresholds.map(threshold => [proofOfAgeAttribute(threshold), threshold < 13])))
+  assert.deepEqual(projectVerifiedAgeThresholds({
+    holderReference: holder, statements: [child], thresholds: [13],
+  }), {[proofOfAgeAttribute(13)]: false})
+  assert.throws(() => project(child, [13]), /missing.*18/u)
 })
 
 test('keeps EUDI PID data elements distinct from OpenID Identity Assurance claims', () => {

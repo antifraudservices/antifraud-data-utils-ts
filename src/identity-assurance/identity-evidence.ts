@@ -283,14 +283,15 @@ export function proofOfAgeAttribute(threshold: number): string {
   return `age_over_${String(threshold).padStart(2, '0')}`
 }
 
-/** Projects current, authoritative evidence readbacks after the issuer authorizes the holder. */
-export function projectProofOfAgeMdoc(input: Readonly<{
+/** Selects reviewed age results for one authorized person and the requested thresholds. */
+export function projectVerifiedAgeThresholds(input: Readonly<{
   holderReference: string
   statements: readonly Pick<WorkforceIdentityEvidenceStatement, 'subjectReference' | 'targets'>[]
   thresholds: readonly number[]
 }>) {
   const {holderReference, statements, thresholds} = input
   requireNonEmpty(holderReference, 'holderReference')
+  if (!thresholds.length) throw new TypeError('At least one age threshold is required')
   if (statements.some(statement => statement.subjectReference !== holderReference)) {
     throw new TypeError('Evidence subject does not match the holder')
   }
@@ -312,14 +313,20 @@ export function projectProofOfAgeMdoc(input: Readonly<{
   }
 
   const attributes: Record<string, boolean> = {}
-  for (const threshold of new Set([18, ...thresholds])) {
+  for (const threshold of new Set(thresholds)) {
     const attribute = proofOfAgeAttribute(threshold)
     const result = results.get(threshold)
     if (result === undefined) throw new TypeError(`Required age evidence is missing for ${attribute}`)
     attributes[attribute] = result
   }
+  return Object.freeze(attributes)
+}
+
+/** The EU Proof of Age mdoc requires the over-18 result at issuance. */
+export function projectProofOfAgeMdoc(input: Parameters<typeof projectVerifiedAgeThresholds>[0]) {
+  const attributes = projectVerifiedAgeThresholds({...input, thresholds: [18, ...input.thresholds]})
   return Object.freeze({docType: ProofOfAgeMdocType, namespaces: Object.freeze({
-    [ProofOfAgeMdocType]: Object.freeze(attributes),
+    [ProofOfAgeMdocType]: attributes,
   })})
 }
 
