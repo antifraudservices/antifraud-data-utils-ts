@@ -274,6 +274,62 @@ function assertEvidenceTarget(target: IdentityEvidenceTarget): void {
   throw new TypeError('Unsupported identity evidence target')
 }
 
+export const ProofOfAgeMdocType = 'eu.europa.ec.av.1'
+
+export function proofOfAgeAttribute(threshold: number): string {
+  if (!Number.isInteger(threshold) || threshold < 1 || threshold > 99) {
+    throw new TypeError('The mdoc age-over threshold must fit two digits')
+  }
+  return `age_over_${String(threshold).padStart(2, '0')}`
+}
+
+/** Selects reviewed age results for one authorized person and the requested thresholds. */
+export function projectVerifiedAgeThresholds(input: Readonly<{
+  holderReference: string
+  statements: readonly Pick<WorkforceIdentityEvidenceStatement, 'subjectReference' | 'targets'>[]
+  thresholds: readonly number[]
+}>) {
+  const {holderReference, statements, thresholds} = input
+  requireNonEmpty(holderReference, 'holderReference')
+  if (!thresholds.length) throw new TypeError('At least one age threshold is required')
+  if (statements.some(statement => statement.subjectReference !== holderReference)) {
+    throw new TypeError('Evidence subject does not match the holder')
+  }
+
+  const results = new Map<number, boolean>()
+  for (const target of statements.flatMap(statement => statement.targets)) {
+    if (target.kind !== 'predicate') continue
+    assertEvidenceTarget(target)
+    if (target.sourceSubjectReference !== holderReference) throw new TypeError('Age evidence does not match the holder')
+    const prior = results.get(target.threshold)
+    if (prior !== undefined && prior !== target.result) throw new TypeError('Conflicting age evidence results')
+    results.set(target.threshold, target.result)
+  }
+
+  let reachedFailedThreshold = false
+  for (const threshold of [...results.keys()].sort((a, b) => a - b)) {
+    if (!results.get(threshold)) reachedFailedThreshold = true
+    else if (reachedFailedThreshold) throw new TypeError('Inconsistent age evidence results')
+  }
+
+  const attributes: Record<string, boolean> = {}
+  for (const threshold of new Set(thresholds)) {
+    const attribute = proofOfAgeAttribute(threshold)
+    const result = results.get(threshold)
+    if (result === undefined) throw new TypeError(`Required age evidence is missing for ${attribute}`)
+    attributes[attribute] = result
+  }
+  return Object.freeze(attributes)
+}
+
+/** The EU Proof of Age mdoc requires the over-18 result at issuance. */
+export function projectProofOfAgeMdoc(input: Parameters<typeof projectVerifiedAgeThresholds>[0]) {
+  const attributes = projectVerifiedAgeThresholds({...input, thresholds: [18, ...input.thresholds]})
+  return Object.freeze({docType: ProofOfAgeMdocType, namespaces: Object.freeze({
+    [ProofOfAgeMdocType]: attributes,
+  })})
+}
+
 /** Converts one validated target into strings suitable for claims-first indexing. */
 export function toIdentityEvidenceTargetFlatClaims(input: Readonly<{
   subjectReference: string

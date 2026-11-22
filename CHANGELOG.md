@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Select explicitly reviewed age thresholds for one person without requiring
+  an adult-threshold result outside the EU Proof of Age mdoc profile.
+
+- Project authorized age evidence into the EU Proof of Age mdoc data model.
+  Require the holder's exact threshold results and publish only age booleans.
+
 ## 0.4.5 - 2026-11-20
 
 - Prepare Ocean dataset publications from Schema.org and linked catalogue
