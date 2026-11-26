@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Suggest ICAO Doc 9303 section 6.A Latin name spellings and validate listed
+  alternatives. Normalize manually transcribed A–Z names without changing
+  their verification status.
+
 ## 0.4.6 - 2026-11-22
 
 - Select explicitly reviewed age thresholds for one person without requiring
