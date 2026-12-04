@@ -16,6 +16,7 @@ const signatureAlgorithms = new Set([
   'ES256', 'ES384', 'ES512', 'RS256', 'PS256', 'EdDSA',
   'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87',
 ])
+const supportedJwtSignatureAlgorithms = new Set([...signatureAlgorithms, 'ES256K'])
 
 /** Public key input accepts both JOSE data and keys returned by the owned engine. */
 export type PinnedVerificationKey = JWK | PublicJwk
@@ -23,6 +24,8 @@ export type PinnedVerificationKeySet = Readonly<{ keys: readonly PinnedVerificat
 
 export type PinnedJwtOptions = Readonly<{
   audience?: string
+  /** Trusted caller policy for this JWT profile. Omit to use the default signature policy. */
+  allowedAlgorithms?: ReadonlySet<string>
   cryptography?: ICryptography
   /** Disable only for signed credential profiles that do not carry JWT bearer times. */
   requireJwtTimes?: boolean
@@ -56,7 +59,10 @@ export async function verifyPinnedJwt(
     throw new Error('Unsupported critical JWT extension or payload encoding.')
   }
   const algorithm = String(header.alg || '')
-  if (!signatureAlgorithms.has(algorithm)) throw new Error('Unsupported signed JWT algorithm.')
+  const allowedAlgorithms = options.allowedAlgorithms ?? signatureAlgorithms
+  if (!supportedJwtSignatureAlgorithms.has(algorithm) || !allowedAlgorithms.has(algorithm)) {
+    throw new Error('Unsupported signed JWT algorithm.')
+  }
   if (header.kid !== undefined && (typeof header.kid !== 'string' || !header.kid.trim())) {
     throw new Error('JWT signing key identifier is invalid.')
   }

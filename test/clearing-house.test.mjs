@@ -31,6 +31,19 @@ const cryptography = new CryptographyService(cryptoHelper)
 test('verifies a real ES384 JWT and its pinned issuer, audience and times', async () => {
   assert.deepEqual(await verifyPinnedJwt(await sign(), keys, issuer, now, { audience }), claims)
 })
+test('requires an explicit policy for a pinned ES256K JWT', async () => {
+  const signer = await generateKeyPair('ES256K')
+  const signingKey = { ...await exportJWK(signer.publicKey), kid: 'holder-key', alg: 'ES256K' }
+  const jwks = { keys: [signingKey] }
+  const token = await new SignJWT(claims)
+    .setProtectedHeader({ alg: signingKey.alg, kid: signingKey.kid })
+    .sign(signer.privateKey)
+  const allowedAlgorithms = new Set(['ES256K'])
+  await assert.rejects(verifyPinnedJwt(token, jwks, issuer, now, { audience }), /Unsupported signed JWT algorithm/)
+  assert.deepEqual(await verifyPinnedJwt(token, jwks, issuer, now, { audience, allowedAlgorithms }), claims)
+  await assert.rejects(verifyPinnedJwt(token, jwks, issuer, now, { audience: 'wrong', allowedAlgorithms }), /audience mismatch/)
+  await assert.rejects(verifyPinnedJwt(await sign(), keys, issuer, now, { audience, allowedAlgorithms }), /Unsupported signed JWT algorithm/)
+})
 test('rejects a changed JWT payload', async () => {
   const token = (await sign()).split('.')
   token[1] = Buffer.from(JSON.stringify({ ...claims, role: 'changed' })).toString('base64url')
