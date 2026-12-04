@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Expose a server-side helper for exact PDF digests and detached CMS
+  signature verification against explicit trust anchors. Use exact-byte
+  SHA3-384 and CIDv1 for the document identity. Record revision
+  coverage and unchecked revocation independently.
+
 - Suggest ICAO Doc 9303 section 6.A Latin name spellings and validate listed
   alternatives. Normalize manually transcribed A–Z names without changing
   their verification status.
