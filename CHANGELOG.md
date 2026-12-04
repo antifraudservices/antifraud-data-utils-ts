@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-04
+
 - Let callers select an explicit signature policy for a pinned JWT profile,
   including ES256K where required. Default JWT and detached signature policies
   retain their existing algorithms.
