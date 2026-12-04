@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Let callers select an explicit signature policy for a pinned JWT profile,
+  including ES256K where required. Default JWT and detached signature policies
+  retain their existing algorithms.
+
 - Expose a server-side helper for exact PDF digests and detached CMS
   signature verification against explicit trust anchors. Use exact-byte
   SHA3-384 and CIDv1 for the document identity. Record revision
