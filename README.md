@@ -189,6 +189,17 @@ manifest, an already verified ML-DSA-65 managed-wallet proof, and an explicit
 in-memory Fabric Demo receipt. It never represents the simulated ledger as a
 real Fabric transaction or turns login and review into signatures.
 
+## PDF document evidence
+
+Import `digestPdfDocument` and `verifyPdfDocumentSignatures` from
+`antifraud-data-utils-ts/pdf-document-evidence` in a Node.js server. The
+verifier uses OpenSSL 3+ and configured PEM trust anchors to validate detached
+CMS signatures in conventional PDF byte ranges. It reports signer certificate
+fingerprints, the signed revision size and whether the signatures cover the
+final file. It retains the base64 SHA3-384 digest and the raw CIDv1 of the
+exact submitted PDF. Validate certificate revocation, trusted timestamps, rendering
+semantics and the signer's authority under the application's policy.
+
 ## Current API
 
 ```ts

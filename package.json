@@ -74,6 +74,10 @@
       "types": "./dist/identity-assurance/index.d.ts",
       "default": "./dist/identity-assurance/index.js"
     },
+    "./pdf-document-evidence": {
+      "types": "./dist/cryptography/pdf-document-evidence.d.ts",
+      "default": "./dist/cryptography/pdf-document-evidence.js"
+    },
     "./cryptography": {
       "types": "./dist/cryptography/index.d.ts",
       "default": "./dist/cryptography/index.js"
@@ -149,6 +153,7 @@
     "url": "git+https://github.com/antifraudservices/antifraud-data-utils-ts.git"
   },
   "devDependencies": {
+    "@types/node": "26.6.6",
     "@types/pako": "^2.0.4",
     "typescript": "^5.9.3"
   },
