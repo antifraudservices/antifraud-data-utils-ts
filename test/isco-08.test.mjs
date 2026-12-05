@@ -8,6 +8,12 @@ test('owns the canonical dentistry occupation without a GDC dependency',()=>{
  assert.notEqual(catalog.Isco08Occupations?.Dentist?.code,catalog.Isco08Occupations?.MedicalDoctors?.code)
 })
 
+test('distinguishes health care assistants in supervised facilities from nursing professionals',()=>{
+ assert.equal(catalog.Isco08Occupations.HealthCareAssistant?.code,'5321')
+ assert.equal(catalog.findIsco08Occupation('5321')?.display,'Health Care Assistants')
+ assert.notEqual(catalog.findIsco08Occupation('5321'),catalog.Isco08Occupations.NursingProfessional)
+})
+
 test('resolves only defined occupation codes without controller aliases',()=>{
  assert.equal(typeof catalog.findIsco08Occupation,'function')
  assert.equal(catalog.findIsco08Occupation('2261'),catalog.Isco08Occupations.Dentist)

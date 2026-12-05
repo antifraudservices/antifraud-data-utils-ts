@@ -43,6 +43,7 @@ export const Isco08Occupations=Object.freeze({
   GeneralistMedicalPractitioner:occupation('2211','Generalist Medical Practitioners'),
   SpecialistMedicalPractitioner:occupation('2212','Specialist Medical Practitioners'),
   NursingProfessional:occupation('2221','Nursing Professionals'),
+  HealthCareAssistant:occupation('5321','Health Care Assistants'),
   MidwiferyProfessional:occupation('2222','Midwifery Professionals'),
   ParamedicalPractitioner:occupation('2240','Paramedical Practitioners'),
   Veterinarian:occupation('2250','Veterinarians'),
