@@ -162,6 +162,7 @@
     "@noble/hashes": "^2.4.0",
     "@noble/post-quantum": "^0.5.4",
     "canonicalize": "2.1.0",
+    "cborg": "6.2.1",
     "jose": "4.15.9",
     "multiformats": "14.0.0",
     "pako": "^2.2.0"

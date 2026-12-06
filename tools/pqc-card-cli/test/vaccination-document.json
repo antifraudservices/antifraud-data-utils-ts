@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "type": "org.hl7.fhir.api.Patient",
+      "id": "resource:0",
+      "attributes": {
+        "identifier": "did:web:person.example.invalid:card:00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "type": "org.hl7.fhir.api.Organization",
+      "id": "resource:1",
+      "attributes": {
+        "identifier": "did:web:example.invalid:clinic"
+      }
+    },
+    {
+      "type": "org.hl7.fhir.api.Immunization",
+      "id": "resource:2",
+      "attributes": {
+        "patient": "resource:0",
+        "performer": "resource:1",
+        "date": "2026-12-06",
+        "status": "completed",
+        "lot-number": "DEMO",
+        "vaccine-code": "org.hl7.fhir.sid.cvx|113"
+      }
+    }
+  ]
+}
