@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Encode and verify ML-DSA COSE Sign1 cards using zlib, Base45 and numbered QR parts.
 ## 0.5.1 - 2026-12-05
 
 - Add ISCO-08 group 5321, Health Care Assistants, to the cross-sector occupation catalogue.
