@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Verify numbered post-quantum cards against independently configured issuer keys and bind the signed issuer to the verifying key.
+
 - Encode and verify ML-DSA COSE Sign1 cards using zlib, Base45 and numbered QR parts.
 - Add a standalone Node CLI that verifies multipart QR images or PDFs and exports
   JSON:API, FHIR R4 for the vaccination profile, or a localized HTML preview.
