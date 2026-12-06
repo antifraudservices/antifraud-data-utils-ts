@@ -8,7 +8,7 @@
     "node": ">=26"
   },
   "bin": {
-    "pqc-card": "./cli.mjs"
+    "pqc-card": "cli.mjs"
   },
   "files": [
     "cli.mjs",
