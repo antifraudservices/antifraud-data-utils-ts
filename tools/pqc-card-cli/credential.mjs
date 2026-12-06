@@ -1,4 +1,5 @@
 import { createPublicKey, verify } from 'node:crypto';
+import { readSignedCardDocument } from './card-document.mjs';
 import { readPostQuantumCard } from './codec.mjs';
 
 export async function verifyClinicalCard(parts, trust) {
@@ -13,11 +14,8 @@ export async function verifyClinicalCard(parts, trust) {
   const bytes = await readPostQuantumCard(parts, ({ algorithm, keyId, toBeSigned, signature }) =>
     algorithm === trust.algorithm && trustedKeyId.equals(keyId) && verify(null, toBeSigned, publicKey, signature));
   const credential = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  const data = credential?.credentialSubject?.data;
-  if (typeof credential?.iss !== 'string' || !Array.isArray(data) || data.length === 0 ||
-      data.some((entry) => !entry || typeof entry.type !== 'string' || typeof entry.id !== 'string' ||
-        !entry.attributes || typeof entry.attributes !== 'object' || Array.isArray(entry.attributes))) {
-    throw new Error('Expected a signed credential containing a JSON:API document');
+  if (typeof credential?.iss !== 'string' || (trust.issuer && credential.iss !== trust.issuer)) {
+    throw new Error('Card issuer does not match the trusted verification key');
   }
-  return credential;
+  return { ...credential, credentialSubject: readSignedCardDocument(credential.credentialSubject) };
 }

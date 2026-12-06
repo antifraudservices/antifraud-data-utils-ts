@@ -38,3 +38,13 @@ test('reads a JSON:API resource document using independently configured issuer k
   await assert.rejects(codec.verifyConfiguredPostQuantumCard(parts, undefined), /not configured/);
   await assert.rejects(codec.verifyConfiguredPostQuantumCard(await issue(credential), JSON.stringify([trust])), /JSON:API/);
 });
+
+test('preserves the authentic FHIR Bundle and rejects an ambiguous signed payload', async () => {
+  const bundle = { resourceType: 'Bundle', type: 'collection', entry: [{ fullUrl: 'resource:0', resource: { resourceType: 'Patient' } }] };
+  for (const credentialSubject of [bundle, { fhirBundle: bundle }]) {
+    const parts = await issue({ iss: issuer, credentialSubject });
+    assert.deepEqual(await codec.verifyConfiguredPostQuantumCard(parts, JSON.stringify([trust])), { document: bundle, issuer });
+  }
+  const ambiguous = await issue({ iss: issuer, credentialSubject: { fhirBundle: bundle, data: [] } });
+  await assert.rejects(codec.verifyConfiguredPostQuantumCard(ambiguous, JSON.stringify([trust])), /ambiguous/i);
+});

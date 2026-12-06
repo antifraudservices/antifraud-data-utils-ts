@@ -52,7 +52,9 @@ signed JSON:API document. Use `--locale en-GB` or `--locale en-US` to choose the
 English date format. The coding chip shows the source terminology and code.
 The vaccine label is a presentation translation of the clinical code.
 
-The default output is the signed `credentialSubject` JSON:API document.
+The default output is the signed JSON:API document or native FHIR Bundle.
+Choose `--format jsonapi` to require JSON:API. A signed native FHIR Bundle
+is returned unchanged with `--format fhir`.
 `--format fhir` uses `fhir-data-utils-ts` to build an R4 collection Bundle
 from the published vaccination profile. The export supports the compact
 Patient and Organization identifiers and the Immunization claims in the

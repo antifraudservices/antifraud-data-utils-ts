@@ -1,4 +1,5 @@
 // Copyright 2026 Antifraud Services Inc. under the Apache License, Version 2.0.
+import { readSignedCardDocument } from './post-quantum-card-document.js'
 import { Content } from './content.js'
 import { readPostQuantumCard } from './post-quantum-card-qr.js'
 import type { PostQuantumCardAlgorithm } from './post-quantum-card-qr.js'
@@ -47,13 +48,5 @@ export async function verifyConfiguredPostQuantumCard(
   const keys: unknown = JSON.parse(trustedIssuerConfiguration)
   if (!Array.isArray(keys) || keys.length < 1 || keys.length > 128) throw new Error('Invalid card trust configuration')
   const credential = await verifyPostQuantumCardJson(parts, keys)
-  const document = credential.credentialSubject
-  if (!document || typeof document !== 'object' || Array.isArray(document) || !('data' in document) ||
-    !Array.isArray(document.data) || !document.data.length || !document.data.every(entry =>
-      entry && typeof entry === 'object' && !Array.isArray(entry) &&
-      typeof entry.type === 'string' && typeof entry.id === 'string' &&
-      entry.attributes && typeof entry.attributes === 'object' && !Array.isArray(entry.attributes))) {
-    throw new Error('Expected a signed JSON:API resource document')
-  }
-  return { document: document as Record<string, unknown>, issuer: credential.iss }
+  return { document: readSignedCardDocument(credential.credentialSubject), issuer: credential.iss }
 }

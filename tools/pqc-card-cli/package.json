@@ -13,6 +13,7 @@
   "files": [
     "cli.mjs",
     "codec.mjs",
+    "card-document.mjs",
     "credential.mjs",
     "fhir.mjs",
     "preview.mjs",

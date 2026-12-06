@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Accept verified FHIR R4 Bundles alongside JSON:API documents in the PQC verifier and standalone CLI.
+
 - Verify numbered post-quantum cards against independently configured issuer keys and bind the signed issuer to the verifying key.
 
 - Encode and verify ML-DSA COSE Sign1 cards using zlib, Base45 and numbered QR parts.

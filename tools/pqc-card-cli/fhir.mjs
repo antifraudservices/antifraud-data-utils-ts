@@ -22,6 +22,7 @@ function fullUrl(issuer, resource) {
 
 export function toFhirR4(credential) {
   const document = credential.credentialSubject;
+  if (document.resourceType === 'Bundle') return document;
   const entries = new Map();
   for (const resource of document.data) {
     if (entries.has(resource.id)) throw new Error(`Duplicate resource ID ${resource.id}`);
