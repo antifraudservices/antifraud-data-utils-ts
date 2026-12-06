@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - Encode and verify ML-DSA COSE Sign1 cards using zlib, Base45 and numbered QR parts.
+- Add a standalone Node CLI that verifies multipart QR images or PDFs and exports
+  JSON:API, FHIR R4 for the vaccination profile, or a localized HTML preview.
+
 ## 0.5.1 - 2026-12-05
 
 - Add ISCO-08 group 5321, Health Care Assistants, to the cross-sector occupation catalogue.
