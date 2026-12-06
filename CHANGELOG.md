@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-06
+
 - Accept verified FHIR R4 Bundles alongside JSON:API documents in the PQC verifier and standalone CLI.
 
 - Verify numbered post-quantum cards against independently configured issuer keys and bind the signed issuer to the verifying key.
