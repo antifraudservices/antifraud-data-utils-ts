@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Export shared dataset purposes for standalone reports and digital twins using the existing `report` and `twin` wire values.
+
 ## 0.6.0 - 2026-12-06
 
 - Accept verified FHIR R4 Bundles alongside JSON:API documents in the PQC verifier and standalone CLI.
