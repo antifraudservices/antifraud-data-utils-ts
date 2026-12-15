@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Project issuer-verified CAP messages to exact institutional area audiences and keep cancellation references scoped to the sender.
+
 - Match institutional notification opt-ins by topic, publisher and authorized target area.
 
 - Export shared dataset purposes for standalone reports and digital twins using the existing `report` and `twin` wire values.

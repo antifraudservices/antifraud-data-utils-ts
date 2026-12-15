@@ -30,3 +30,4 @@ export * from './did-document-test-fixtures.js'
 export * from './ocean-catalogue.js'
 
 export * from './institutional-notification-audience.js'
+export * from './cap-notification-audience.js'

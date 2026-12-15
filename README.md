@@ -437,3 +437,15 @@ accepts reviewed latitude/longitude only, sorts by straight-line distance
 before limiting and explicitly rejects sources with no reviewed coordinates.
 These contracts are product-neutral and do not establish membership or an
 available service.
+
+### Institutional area notices
+
+`projectVerifiedCapNotice` accepts a parsed public CAP 1.2 message after the
+calling service verifies its issuer. It binds the message sender, operating
+status, topic and registered geocode vocabulary to that issuer. The resulting
+area identifiers are opaque and match exactly. A building level, venue section,
+parking zone or road segment can be represented without transmitting the
+recipient's coordinates. The caller supplies authorized, current area
+membership, applies the notice validity window and processes cancellations
+against the exact originating sender, identifier and sent time. See the
+[CAP 1.2 specification](https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2.html).
