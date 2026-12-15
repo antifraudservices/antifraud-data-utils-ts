@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Plan versioned booking decisions and check exact slot ownership across sectors. Providers can distinguish stale requests, confirmed readback and capacity changes before persisting a decision.
+
 - Share booking decision and capacity policies across service sectors, including cancellation, rescheduling eligibility and completed capacity.
 
 - Export shared dataset purposes for standalone reports and digital twins using the existing `report` and `twin` wire values.
