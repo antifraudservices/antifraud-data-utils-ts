@@ -18,6 +18,10 @@
       "types": "./dist/schema-org-types.d.ts",
       "default": "./dist/schema-org-types.js"
     },
+    "./booking-transitions": {
+      "types": "./dist/booking-transitions.d.ts",
+      "default": "./dist/booking-transitions.js"
+    },
     "./dataset-purposes": {
       "types": "./dist/dataset-purposes.d.ts",
       "default": "./dist/dataset-purposes.js"
