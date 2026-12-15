@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Share booking decision and capacity policies across service sectors, including cancellation, rescheduling eligibility and completed capacity.
+
 - Export shared dataset purposes for standalone reports and digital twins using the existing `report` and `twin` wire values.
 
 ## 0.6.0 - 2026-12-06

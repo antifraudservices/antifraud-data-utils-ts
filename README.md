@@ -144,6 +144,13 @@ Schedules, Slots, Appointments, subjects and research studies do not belong in
 that dataset. The builder emits no FHIR resources. A later sector adapter may
 translate the canonical Schema.org graph when required.
 
+The `booking-transitions` subpath defines the provider and recipient
+decisions for a service reservation. The policy describes when to commit,
+release or retain the existing slot hold. Apply it with the current revision
+and hold in the provider's transaction. Storage, permissions and exchanges
+such as a Schema.org reservation or a healthcare appointment belong to the
+consumer.
+
 The `public-offering-catalog` subpath supports commercial Products, Services
 and SoftwareApplications. `readPublicOfferingSubmission` accepts a JSON:API
 document with one resource or a batch in `data`. The host supplies the
