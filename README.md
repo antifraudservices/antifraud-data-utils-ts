@@ -445,7 +445,8 @@ calling service verifies its issuer. It binds the message sender, operating
 status, topic and registered geocode vocabulary to that issuer. The resulting
 area identifiers are opaque and match exactly. A building level, venue section,
 parking zone or road segment can be represented without transmitting the
-recipient's coordinates. The caller supplies authorized, current area
+recipient's coordinates. Standard CAP event categories, urgency, severity and
+certainty remain available to the delivery adapter. The caller supplies authorized, current area
 membership, applies the notice validity window and processes cancellations
 against the exact originating sender, identifier and sent time. See the
 [CAP 1.2 specification](https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2.html).

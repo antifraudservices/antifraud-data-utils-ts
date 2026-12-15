@@ -39,7 +39,8 @@ const exerciseAreas = ['venue-a/floor-4', 'venue-a/floor-5', 'venue-a/floor-6']
 const exercise = {
   identifier: 'venue-exercise-1', sender: capAuthority.sender, sent: capSent,
   status: 'Test', msgType: 'Alert', scope: 'Public',
-  info: [{language: 'en-US', headline: 'Synthetic venue alert', expires: capExpiry,
+  info: [{language: 'en-US', category: ['Fire'], event: 'Venue evacuation exercise',
+    urgency: 'Immediate', severity: 'Severe', certainty: 'Observed', headline: 'Synthetic venue alert', expires: capExpiry,
     area: [{areaDesc: 'Floors four through six', geocode: exerciseAreas.map(value => ({valueName: capAuthority.areaCodeName, value}))}],
   }],
 }
@@ -48,6 +49,8 @@ test('projects a verified CAP exercise to exact venue-area subscriptions without
   const notice = contracts.projectVerifiedCapNotice({alert: exercise, authority: capAuthority, locale: 'en-US'})
   assert.deepEqual(notice.audience, {topic, publisher, targetAreas: exerciseAreas})
   assert.equal(notice.expiresAt, '2026-12-15T10:30:00.000Z')
+  assert.deepEqual({event: notice.event, categories: notice.categories, urgency: notice.urgency, severity: notice.severity, certainty: notice.certainty},
+    {event: 'Venue evacuation exercise', categories: ['Fire'], urgency: 'Immediate', severity: 'Severe', certainty: 'Observed'})
   const subscriptions = [{publisher, topic}]
   assert.equal(matches(subscriptions, notice.audience, ['venue-a/floor-5']), true)
   assert.equal(matches(subscriptions, notice.audience, ['venue-a/floor-3', 'venue-a/floor-7', 'venue-b/floor-5']), false)
@@ -87,4 +90,17 @@ test('matches registered municipality, parking, venue and corridor zones without
     assert.equal(matches([{publisher, topic}], notice.audience, [adjacent]), false)
     assert.equal(matches([{publisher, topic}], notice.audience, []), false)
   }
+})
+
+
+test('retains the official weather category and priority fields on a synthetic One Health notice', () => {
+  const weather = {...exercise, identifier: 'regional-weather-exercise', info: [{...exercise.info[0],
+    headline: 'Synthetic weather advisory', category: ['Met', 'Env'], event: 'Severe weather exercise',
+    urgency: 'Expected', severity: 'Moderate', certainty: 'Likely',
+    area: [{areaDesc: 'Test municipality', geocode: [{valueName: capAuthority.areaCodeName, value: 'municipality-example'}]}],
+  }]};
+  const notice = contracts.projectVerifiedCapNotice({alert: weather, authority: capAuthority})
+  assert.deepEqual(notice.categories, ['Met', 'Env'])
+  assert.equal(notice.severity, 'Moderate')
+  assert.equal(matches([{publisher, topic}], notice.audience, ['municipality-example']), true)
 })

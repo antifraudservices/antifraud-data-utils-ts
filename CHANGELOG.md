@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
-- Project issuer-verified CAP messages to exact institutional area audiences and keep cancellation references scoped to the sender.
+- Project issuer-verified CAP messages to exact institutional area audiences and keep cancellation references scoped to the sender. Preserve CAP event, category, urgency, severity and certainty.
 
 - Match institutional notification opt-ins by topic, publisher and authorized target area.
 
