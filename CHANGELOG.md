@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-15
+
 - Plan versioned booking decisions and check exact slot ownership across sectors. Providers can distinguish stale requests, confirmed readback and capacity changes before persisting a decision.
 
 - Share booking decision and capacity policies across service sectors, including cancellation, rescheduling eligibility and completed capacity.
