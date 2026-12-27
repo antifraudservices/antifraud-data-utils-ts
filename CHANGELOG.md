@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Decode canonical qualification manifests without rewriting signed bytes.
+
 - Encode and decode bounded offline agreement exports without embedding the
   verifier’s independently provisioned trust policy.
 

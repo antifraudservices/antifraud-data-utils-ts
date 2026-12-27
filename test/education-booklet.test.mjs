@@ -25,6 +25,17 @@ async function signer(kid) {
   }}
 }
 
+test('decodes the approved qualification manifest without accepting a rewritten version', () => {
+  const manifest = {qualificationReference: 'qualification:college', subjectReference, issuerReference: 'org:college',
+    type: 'degree', classification: {system: 'urn:example:qualification-catalog', code: 'degree'},
+    documents: [{role: 'credential-pdf', mediaType: 'application/pdf', contentId: cid('original')}]}
+  const bytes = booklet.encodeEducationCredentialManifest(manifest)
+  const decoded = booklet.decodeEducationCredentialManifest(bytes)
+  assert.deepEqual(decoded.manifest, manifest)
+  assert.deepEqual(decoded.bytes, bytes)
+  assert.throws(() => booklet.decodeEducationCredentialManifest(Buffer.from(Buffer.from(bytes).toString() + '\n')))
+})
+
 test('verifies exact selected education originals across independently trusted issuers', async t => {
   const [statusAuthority, college, academy] = await Promise.all(['status:key', 'college:key', 'academy:key'].map(signer))
   t.after(() => [statusAuthority, college, academy].forEach(entry => entry.close()))
