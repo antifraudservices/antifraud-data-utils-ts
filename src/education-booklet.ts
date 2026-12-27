@@ -88,6 +88,11 @@ export function encodeEducationCredentialManifest(manifest: EducationCredentialM
     issuerReference, type, classification: code, documents}))
 }
 
+/** Reads only the exact canonical representation signed by the qualification issuer. */
+export function decodeEducationCredentialManifest(input: Uint8Array) {
+  return readCanonical(input, credentialProfile, encodeEducationCredentialManifest)
+}
+
 export function encodeEducationBooklet(selection: EducationBookletSelection): Uint8Array {
   const {subjectReference, credentialVersions} = selection
   if (Object.keys(selection).length !== 2 || !isReference(subjectReference) || !Array.isArray(credentialVersions)
@@ -171,7 +176,7 @@ export async function verifyEducationBooklet(
     if (input.credentials.length > maximumCredentials) return {status: 'selection-invalid'}
     let originalBytes = 0
     for (const evidence of input.credentials) {
-      const source = readCanonical(evidence.manifest, credentialProfile, encodeEducationCredentialManifest)
+      const source = decodeEducationCredentialManifest(evidence.manifest)
       const version = contentId(source.bytes)
       if (credentials.has(version) || !index.manifest.credentialVersions.includes(version)
         || source.manifest.subjectReference !== index.manifest.subjectReference) return {status: 'selection-mismatch'}
