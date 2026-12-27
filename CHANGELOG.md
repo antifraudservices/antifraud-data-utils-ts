@@ -4,6 +4,37 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Verify offline recipient acceptance using a separately pinned authority,
+  the exact invoice policy and each required original.
+
+- Define detached recipient acceptance for exact receipt and service
+  acceptance originals, with independent counterparty and key validation.
+
+- Decode a bounded exported education booklet with exact version membership
+  and provision issuer trust separately from the downloaded file.
+
+- Verify a holder-selected education booklet against exact credential
+  manifests, local originals and version-bound issuer status.
+
+- Verify multiple detached agreement signatures offline against the exact
+  original, the expected version and each required signer’s current saved
+  status. Support independent signing and ordered countersignatures.
+
+- Decode a bounded portable invoice package for offline verification against
+  independently provisioned issuer status trust.
+
+- Verify paired invoice proof codes against exact local originals and a signed
+  issuer status snapshot. Distinguish verified local originals from a complete
+  invoice evidence set.
+
+- Bind and verify an issuer-signed invoice document manifest covering exact
+  UBL, PDF and linked fulfillment originals using the shared detached proof
+  and content identifier profiles.
+
+- Verify independent and ordered sets of detached post-quantum document
+  proofs. Bind each countersignature to the exact unsigned manifest and
+  the immediately preceding compact JWS using the shared content identifiers.
+
 ## 0.7.0 - 2026-12-15
 
 - Plan versioned booking decisions and check exact slot ownership across sectors. Providers can distinguish stale requests, confirmed readback and capacity changes before persisting a decision.
