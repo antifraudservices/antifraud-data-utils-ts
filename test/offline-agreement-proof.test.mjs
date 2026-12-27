@@ -1,4 +1,4 @@
-// Flow contract: verify both independent signatures or an ordered countersignature over the exact agreement version. Read the pairs in either scan order. Reject replacement documents, substituted agreement versions, an incomplete signatory policy, cross-profile issuer status, expired trust, a revoked signer and an independently signed proof supplied to the ordered policy.
+// Flow contract: verify both independent signatures or an ordered countersignature over the exact agreement version. Read the pairs in either scan order. Reject replacement documents, substituted agreement versions, an incomplete signatory policy, cross-profile issuer status, expired trust, a revoked signer and an independently signed proof supplied to the ordered policy. Both policies survive portable download encoding with independently provisioned trust.
 import assert from 'node:assert/strict'
 import {createHash, randomBytes, randomUUID} from 'node:crypto'
 import test from 'node:test'
@@ -6,7 +6,8 @@ import {CryptographyService, encodePostQuantumDetachedProofQr} from '../dist/cry
 import {buildSha3_384EvidenceContentIdFromDigest} from '../dist/identity-assurance/index.js'
 import {buildDocumentCountersignaturePayload} from '../dist/document-proof-chain.js'
 import {encodeOfflineInvoiceTrustSnapshot} from '../dist/offline-invoice-proof.js'
-import {decodeAgreementManifest, encodeAgreementManifest, encodeOfflineAgreementSignerStatus, verifyOfflineAgreementProof} from '../dist/offline-agreement-proof.js'
+import * as agreement from '../dist/offline-agreement-proof.js'
+const {decodeAgreementManifest, encodeAgreementManifest, encodeOfflineAgreementSignerStatus, verifyOfflineAgreementProof} = agreement
 
 const crypto = new CryptographyService({
   async getRandomBytes(count) {return randomBytes(count)},
@@ -59,10 +60,20 @@ test('checks an independently provisioned agreement policy and two QR proof pair
   const verify = (changes = {}, policy = expected) => verifyOfflineAgreementProof({...inputs, ...changes}, policy, crypto)
   assert.deepEqual(await verify(), {status: 'verified', manifestVersion: cid(document), documentContentId: cid(original),
     signing: 'ordered', verifiedSigners: parties, trustAsOf: now - 100})
+  const portable = {manifestBytes: document, original, signerStatus: status, qrSets: codes}
+  const downloaded = agreement.encodeOfflineAgreementPackage(portable)
+  assert.deepEqual(await verifyOfflineAgreementProof(agreement.decodeOfflineAgreementPackage(downloaded), expected, crypto), await verify())
+  const wire = JSON.parse(Buffer.from(downloaded))
+  assert.throws(() => agreement.decodeOfflineAgreementPackage(Buffer.from(JSON.stringify({...wire, policy: expected}))), TypeError)
+  assert.throws(() => agreement.decodeOfflineAgreementPackage(Buffer.from(JSON.stringify({...wire, original: ''}))), TypeError)
+  assert.throws(() => agreement.encodeOfflineAgreementPackage({...portable, signerStatus: []}), TypeError)
   const flatCodes = await Promise.all([supplier, farm].map(async actor => encodePostQuantumDetachedProofQr(await actor.sign(independent))))
   const result = await verify({manifestBytes: independent, qrSets: flatCodes.toReversed()},
     {...expected, signing: 'independent', manifestVersion: cid(independent)})
   assert.equal(result.status, 'verified')
+  const independentPackage = agreement.encodeOfflineAgreementPackage({...portable, manifestBytes: independent, qrSets: flatCodes})
+  assert.equal((await verifyOfflineAgreementProof(agreement.decodeOfflineAgreementPackage(independentPackage),
+    {...expected, signing: 'independent', manifestVersion: cid(independent)}, crypto)).status, 'verified')
   assert.deepEqual(await verify({original: Buffer.from('Different agreement')}), {status: 'original-invalid'})
   assert.deepEqual(await verify({manifestBytes: independent}), {status: 'agreement-policy-mismatch'})
   assert.deepEqual(await verify({}, {...expected, requiredSigners: expected.requiredSigners.slice(0, 1)}),
