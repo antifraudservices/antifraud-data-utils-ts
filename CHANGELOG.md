@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Encode and decode bounded offline agreement exports without embedding the
+  verifier’s independently provisioned trust policy.
+
 - Verify offline recipient acceptance using a separately pinned authority,
   the exact invoice policy and each required original.
 
