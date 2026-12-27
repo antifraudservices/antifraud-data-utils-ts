@@ -22,6 +22,13 @@ export * from './encoding.js'
 export * from './public-aliases.js'
 export * from './jwk-thumbprints.js'
 export * from './clearing-house.js'
+export * from './document-proof-chain.js'
+export * from './invoice-document-manifest.js'
+export * from './fulfillment-acceptance.js'
+
+export * from './offline-invoice-proof.js'
+export * from './offline-agreement-proof.js'
+export * from './education-booklet.js'
 
 export * from './public-registry-search.js'
 export * from './public-offering-catalog.js'
