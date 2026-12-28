@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-28
+
 - Decode canonical qualification manifests without rewriting signed bytes.
 
 - Encode and decode bounded offline agreement exports without embedding the
