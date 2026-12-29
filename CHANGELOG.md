@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.10.0 - 2026-12-29
+
 - Build claims-first JSON:API lifecycle signals for a committed public revision. Verify the exact signed bytes against the receiving service's admitted sender key and subscription scope, and check that the exact requested revision and its current head remain public before projection.
 
 ## 0.9.0 - 2026-12-29
