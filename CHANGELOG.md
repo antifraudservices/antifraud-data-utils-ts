@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Align the workspace gate and CI with Node.js 26.15.1.
+
+- Add a claims-first JSON:API publication contract with revision and withdrawal checks, scoped audiences and a public Schema.org projection.
+
 ## 0.8.0 - 2026-12-28
 
 - Decode canonical qualification manifests without rewriting signed bytes.

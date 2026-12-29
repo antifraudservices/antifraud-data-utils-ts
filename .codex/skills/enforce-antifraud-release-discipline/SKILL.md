@@ -69,7 +69,7 @@ These are hard release gates, not recommendations.
   comment. E2E files enumerate the journey plus authorization and persistence
   invariants.
 - Mocks may isolate units but never replace the real boundary being claimed.
-- Use the approved workspace Node.js 26.13.0 for installs, builds, tests,
+- Use the approved workspace Node.js 26.15.1 for installs, builds, tests,
   packing and releases. Record the executable/version before the gate and run
   `npm ci` before the complete package checks. Consumer engine compatibility
   metadata never authorizes switching the workspace runtime.

@@ -32,6 +32,7 @@ export * from './education-booklet.js'
 
 export * from './public-registry-search.js'
 export * from './public-offering-catalog.js'
+export * from './institutional-publication.js'
 
 export * from './did-document-test-fixtures.js'
 

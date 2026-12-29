@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import test from 'node:test'
-const approved='26.13.0'
+const approved='26.15.1'
 test('CI uses the same approved runtime as the executing package gate',async()=>{
  assert.equal(process.versions.node,approved)
  const workflow=await readFile(new URL('../.github/workflows/ci.yml',import.meta.url),'utf8')

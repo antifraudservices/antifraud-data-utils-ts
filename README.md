@@ -26,6 +26,23 @@ operations. Metadata fixtures cover opaque or absent key identifiers, embedded
 methods and hybrid selection order; transport vectors bind a caller's actual
 loopback listener port and include capability-denial controls.
 
+## Institutional publications
+
+The `institutional-publication` entry point builds a JSON:API resource with
+the canonical flat claims in `meta.claims`. The logical resource ID survives
+revisions. Each revision has its own version, actor, UTC timestamp and link to
+its predecessor. The original publication timestamp is preserved. The
+publishing service checks each transition against its current stored record
+and retains the prior documents for authorized history.
+
+A publication has either a public audience or a set of organization recipient
+references. The public Schema.org projection returns only a currently valid
+public version. It omits internal actor and recipient references. A withdrawal
+retains the content and ends public visibility. The publishing service verifies
+the actor and organization, controls private access and supplies the
+authoritative current version to the projection.
+[Schema.org SpecialAnnouncement](https://schema.org/SpecialAnnouncement)
+
 ## Pinned credential verification
 
 The `clearing-house` entry point provides pure verification primitives:
@@ -407,7 +424,7 @@ operation and uses its SDK to sign and send the message.
 
 ## Development
 
-Node.js 26.13.0 is required. See [public and contact exchange aliases](docs/PUBLIC_ALIASES.md)
+Node.js 26.15.1 is required. See [public and contact exchange aliases](docs/PUBLIC_ALIASES.md)
 for the distinction between opaque alias lists and strict contact validation.
 See [public JWK thumbprints](docs/JWK_THUMBPRINTS.md) for exact public-member
 hashing and URI framing without a key-possession or authority claim.
