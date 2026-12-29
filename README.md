@@ -43,6 +43,15 @@ the actor and organization, controls private access and supplies the
 authoritative current version to the projection.
 [Schema.org SpecialAnnouncement](https://schema.org/SpecialAnnouncement)
 
+`readOrganizationPublicationVersion` checks private recipient readback against
+the requested version and its current head. The service loads both from the
+authoritative store and resolves the reader's employee, member and group
+references from the authenticated organization session. Access requires a
+recipient match on each revision and the exact publisher, organization,
+jurisdiction and sector. For the private feed, pass the current revision as the
+selected version. Withdrawal, expiry and loss of membership end recipient
+readback. Staff history requires its own publishing authorization.
+
 ## Pinned credential verification
 
 The `clearing-house` entry point provides pure verification primitives:
