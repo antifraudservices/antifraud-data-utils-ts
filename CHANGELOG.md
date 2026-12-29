@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-29
+
 - Evaluate private publication readback against the current and selected versions, the verified publisher scope and the reader's current organization audience.
 
 - Open a bounded encrypted Communication batch through a receiver-owned custody adapter and verify the signed sender, client, audience, recipient, message ID and expiry before resolving its entries.
