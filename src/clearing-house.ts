@@ -26,7 +26,7 @@ export type PinnedJwtOptions = Readonly<{
   audience?: string
   /** Trusted caller policy for this JWT profile. Omit to use the default signature policy. */
   allowedAlgorithms?: ReadonlySet<string>
-  cryptography?: ICryptography
+  cryptography?: Pick<ICryptography, 'verifyJws'>
   /** Disable only for signed credential profiles that do not carry JWT bearer times. */
   requireJwtTimes?: boolean
   /** Legacy credentials only: the caller-pinned key must still be unique. */

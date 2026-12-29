@@ -27,7 +27,7 @@ import type {
 const CEK_BYTES = 32
 const ML_KEM_SEED_BYTES = 64
 const ML_DSA_SEED_BYTES = 32
-const RECIPIENT_ALGORITHM = 'ML-KEM-768+HKDF-SHA256+A256GCMKW'
+export const ML_KEM_JWE_RECIPIENT_ALGORITHM = 'ML-KEM-768+HKDF-SHA256+A256GCMKW'
 
 /**
  * Reviewed, stateless PQC engine migrated from gdc-common-utils-ts.
@@ -134,7 +134,7 @@ export class CryptographyService implements ICryptography {
     return {
       protected: protectedValue,
       recipients: [{
-        header: { alg: RECIPIENT_ALGORITHM, kid: recipient.kid },
+        header: { alg: ML_KEM_JWE_RECIPIENT_ALGORITHM, kid: recipient.kid },
         encrypted_key: Content.objectToRawBase64UrlSafe(wrappedCek),
       }],
       ...encrypted,
@@ -150,7 +150,7 @@ export class CryptographyService implements ICryptography {
     this.assertRecipient(recipientJWKey)
     const finalHeader = {
       ...protectedHeader,
-      alg: RECIPIENT_ALGORITHM,
+      alg: ML_KEM_JWE_RECIPIENT_ALGORITHM,
       kid: recipientJWKey.kid,
     }
     const protectedValue = Content.objectToRawBase64UrlSafe(finalHeader)
