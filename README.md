@@ -52,6 +52,22 @@ jurisdiction and sector. For the private feed, pass the current revision as the
 selected version. Withdrawal, expiry and loss of membership end recipient
 readback. Staff history requires its own publishing authorization.
 
+`buildInstitutionalPublicationEvent` creates a content-free lifecycle signal
+from a committed public revision. It includes the logical publication ID,
+exact version, action, publisher and legal organization identifiers,
+jurisdiction, sector and topic. Each delivery also binds the sending and
+receiving service DIDs, network, subscription, event ID and issuance time.
+Retries preserve the same event ID and signed bytes.
+
+`verifyInstitutionalPublicationEvent` verifies the exact JSON:API bytes with
+a detached JWS over the unencoded payload. The receiver supplies the current
+admitted verification key and the subscription scope from its own records.
+The receiver uses the approved service discovery endpoint for source lookup
+and deduplicates side effects by event ID. `projectInstitutionalPublicationEventReadback`
+checks the exact selected version and its current head in the source store.
+A withdrawn head also removes public access to earlier versions. History uses
+the publishing service's staff authorization.
+
 ## Pinned credential verification
 
 The `clearing-house` entry point provides pure verification primitives:

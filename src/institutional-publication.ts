@@ -1,3 +1,7 @@
+import {decodeProtectedHeader} from 'jose'
+import {verifyPinnedDetachedJws, type PinnedVerificationKey} from './clearing-house.js'
+import type {ICryptography} from './cryptography/cryptography-contract.js'
+
 const resourceType = 'publication'
 
 const claims = {
@@ -184,4 +188,148 @@ export function projectPublicSpecialAnnouncement(input: unknown, at: string) {
     ...(value.expiresAt === undefined ? {} : {expires: value.expiresAt}),
     spatialCoverage: {'@type': 'Place', identifier: value.jurisdiction},
   } as const
+}
+
+const eventType = 'publication-event'
+const eventClaims = {
+  issuer: 'PublicationEvent.issuer',
+  audience: 'PublicationEvent.audience',
+  network: 'PublicationEvent.network',
+  subscription: 'PublicationEvent.subscription',
+  issuedAt: 'PublicationEvent.issuedAt',
+  publicationId: 'PublicationEvent.publication',
+  version: 'PublicationEvent.version',
+  action: 'PublicationEvent.action',
+  publisher: 'PublicationEvent.publisher',
+  organization: 'PublicationEvent.organization',
+  jurisdiction: 'PublicationEvent.jurisdiction',
+  sector: 'PublicationEvent.sector',
+  topic: 'PublicationEvent.topic',
+} as const
+const networkKinds = ['local-network', 'test-network', 'network'] as const
+type PublicationEventNetwork = typeof networkKinds[number]
+
+export type InstitutionalPublicationDelivery = Readonly<{
+  id: string
+  issuer: string
+  audience: string
+  network: PublicationEventNetwork
+  subscription: string
+  issuedAt: string
+}>
+
+export type InstitutionalPublicationEvent = Readonly<InstitutionalPublicationDelivery
+  & Pick<InstitutionalPublication, 'version' | 'action' | 'publisher' | 'organization' | 'jurisdiction' | 'sector' | 'topic'>
+  & {publicationId: string}>
+
+export type InstitutionalPublicationEventDocument = Readonly<{
+  jsonapi: Readonly<{version: '1.1'}>
+  data: readonly [Readonly<{
+    type: typeof eventType
+    id: string
+    meta: Readonly<{claims: Readonly<Record<string, string>>}>
+  }>]
+}>
+
+function serviceDid(value: unknown): string {
+  const did = identifier(value)
+  if (!/^did:web:[a-z0-9.-]+(?:%3[Aa][0-9]+)?(?::[a-zA-Z0-9._~%!-]+)*$/u.test(did)) throw invalid()
+  return did
+}
+
+function normalEvent(value: RecordValue): InstitutionalPublicationEvent {
+  const {action, network} = value
+  if ((action !== 'publish' && action !== 'update' && action !== 'withdraw')
+    || !networkKinds.includes(network as PublicationEventNetwork)) throw invalid()
+  return Object.freeze({
+    id: identifier(value.id), issuer: serviceDid(value.issuer), audience: serviceDid(value.audience),
+    network: network as PublicationEventNetwork, subscription: identifier(value.subscription), issuedAt: instant(value.issuedAt),
+    publicationId: identifier(value.publicationId), version: identifier(value.version), action,
+    publisher: identifier(value.publisher), organization: identifier(value.organization),
+    jurisdiction: identifier(value.jurisdiction), sector: identifier(value.sector), topic: identifier(value.topic),
+  })
+}
+
+/** Projects a committed public revision into a minimal signal ready for sender authentication. */
+export function buildInstitutionalPublicationEvent(
+  document: unknown,
+  delivery: InstitutionalPublicationDelivery,
+): InstitutionalPublicationEventDocument {
+  const publication = readInstitutionalPublication(document)
+  if (publication.audience.type !== 'public') throw new TypeError('A public publication is required for event delivery.')
+  if (Object.keys(record(delivery)).length !== 6) throw invalid()
+  const {id, issuer, audience, network, subscription, issuedAt} = delivery
+  const {version, action, publisher, organization, jurisdiction, sector, topic} = publication
+  const event = normalEvent({id, issuer, audience, network, subscription, issuedAt,
+    publicationId: publication.id, version, action, publisher, organization, jurisdiction, sector, topic})
+  if (event.issuedAt < publication.changedAt) throw invalid()
+  const flat = Object.fromEntries(
+    (Object.keys(eventClaims) as (keyof typeof eventClaims)[]).map(field => [eventClaims[field], event[field]]),
+  )
+  const data: InstitutionalPublicationEventDocument['data'] = Object.freeze([
+    Object.freeze({type: eventType, id, meta: Object.freeze({claims: Object.freeze(flat)})}),
+  ])
+  return Object.freeze({jsonapi: Object.freeze({version: '1.1' as const}), data})
+}
+
+/** Validates structure after the caller has verified the actual signed bytes. */
+export function readInstitutionalPublicationEvent(input: unknown): InstitutionalPublicationEvent {
+  const document = record(input)
+  const jsonapi = record(document.jsonapi)
+  if (Object.keys(document).length !== 2 || Object.keys(jsonapi).length !== 1 || jsonapi.version !== '1.1'
+    || !Array.isArray(document.data) || document.data.length !== 1) throw invalid()
+  const resource = record(document.data[0])
+  const meta = record(resource.meta)
+  if (resource.type !== eventType || Object.keys(resource).length !== 3 || Object.keys(meta).length !== 1) throw invalid()
+  const flat = record(meta.claims)
+  const mappings = Object.entries(eventClaims)
+  if (Object.keys(flat).length !== mappings.length) throw invalid()
+  return normalEvent({id: resource.id, ...Object.fromEntries(mappings.map(([field, claim]) => [field, flat[claim]]))})
+}
+
+/** Projects the selected version only while it and its authoritative current head remain publicly visible. */
+export function projectInstitutionalPublicationEventReadback(input: Readonly<{
+  event: InstitutionalPublicationEvent
+  selected: unknown
+  current: unknown
+  at: string
+}>) {
+  const {event, selected, current, at} = input
+  const publication = readInstitutionalPublication(selected)
+  const head = readInstitutionalPublication(current)
+  if (event.publicationId !== publication.id || event.issuedAt < publication.changedAt
+    || (['version', 'action', ...scopeFields, 'topic'] as const).some(field => event[field] !== publication[field])
+    || identityFields.some(field => head[field] !== publication[field]) || publication.changedAt > head.changedAt
+    || head.audience.type !== 'public' || !activeAt(head, instant(at))) return undefined
+  return projectPublicSpecialAnnouncement(selected, at)
+}
+
+const deliveryScope = ['issuer', 'audience', 'network', 'subscription', 'jurisdiction', 'sector', 'publisher', 'organization', 'topic'] as const
+export type InstitutionalPublicationEventTrust = Readonly<Pick<InstitutionalPublicationEvent, typeof deliveryScope[number]> & {
+  key: PinnedVerificationKey & {kid: string}
+  now: number
+  maxAgeMs: number
+}>
+
+/** Verify a notification using current, receiver-owned service admission and subscription evidence. */
+export async function verifyInstitutionalPublicationEvent(
+  body: Uint8Array,
+  proof: string,
+  trust: InstitutionalPublicationEventTrust,
+  cryptography?: ICryptography,
+): Promise<InstitutionalPublicationEvent> {
+  if (!(body instanceof Uint8Array) || !body.length || body.length > 16384
+    || typeof proof !== 'string' || proof.length > 16384 || !trust.key?.kid
+    || !Number.isSafeInteger(trust.now) || !Number.isSafeInteger(trust.maxAgeMs) || trust.maxAgeMs < 1) throw invalid()
+  const bytes = new Uint8Array(body)
+  const header = decodeProtectedHeader(proof)
+  if (Object.keys(header).length !== 4 || typeof header.alg !== 'string' || header.kid !== trust.key.kid
+    || header.b64 !== false || !Array.isArray(header.crit) || header.crit.length !== 1 || header.crit[0] !== 'b64') throw invalid()
+  await verifyPinnedDetachedJws(bytes, proof, {...trust.key}, cryptography)
+  const decoded = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes)
+  const event = readInstitutionalPublicationEvent(JSON.parse(decoded))
+  const issuedAt = Date.parse(event.issuedAt)
+  if (deliveryScope.some(field => event[field] !== trust[field])
+    || issuedAt > trust.now + 30_000 || trust.now - issuedAt >= trust.maxAgeMs) throw invalid()
+  return event
 }
