@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Read a JSON:API Communication batch with exact top-level DIDComm attachment bindings. Preserve calendar bytes or a governed file link, and resolve a separate inline operation document before dispatch.
+
 - Align the workspace gate and CI with Node.js 26.15.1.
 
 - Add a claims-first JSON:API publication contract with revision and withdrawal checks, scoped audiences and a public Schema.org projection.
