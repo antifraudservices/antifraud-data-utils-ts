@@ -1,6 +1,8 @@
 import type { JsonValue } from './identity-assurance/types.js'
 
 export {readDidCommCommunicationBatch, type CommunicationBatchEntry, type CommunicationBatchOperation} from './didcomm-communication-batch.js'
+export {openVerifiedDidCommCommunicationBatch, type CommunicationBatchCryptography,
+  type RegisteredCommunicationBatchPolicy, type VerifiedCommunicationBatch} from './authenticated-didcomm-communication.js'
 
 export const DIDCOMM_PLAINTEXT_JSON_MEDIA_TYPE = 'application/didcomm-plain+json' as const
 

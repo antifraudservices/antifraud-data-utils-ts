@@ -82,6 +82,31 @@ and [DIDComm attachments](https://identity.foundation/didcomm-messaging/spec/v2.
 define the two container formats. The Communication and work conventions
 above are the application profile for these containers.
 
+### Authenticated opening for a registered client
+
+`openVerifiedDidCommCommunicationBatch` handles the registered compact
+JOSE profile. The service supplies the current enrollment, including the
+sender's pinned ML-DSA public key and the permitted client and audience.
+It supplies only the recipient's key identifier to the reader. The custody
+adapter decrypts for that recipient and keeps private material in its own
+boundary. The reader checks the bounded encryption envelope before asking
+the adapter to decrypt and requires a compact signed message inside.
+
+The verified message must match the enrolled sender, recipient, client,
+audience and message type. The signed message identifier and JWT identifier
+must match. The caller sets the maximum lifetime and envelope size. The
+reader returns the message ID, thread ID, expiry in epoch seconds and
+validated Communication entries. The Gateway uses those values for durable
+replay admission and result correlation, and applies current actor and
+operation authorization before scheduling or returning work.
+
+The local tests use actual ML-KEM decryption and ML-DSA verification. They
+reject unsigned or altered input, a substituted signing key, a mismatched
+receiver key, expired messages and a different registered client or route.
+Gateway and portal integration require separate evidence for current
+enrollment resolution, replay persistence, execution, response encryption
+and revocation.
+
 ## Ownership and tasks
 
 - Canonical contract and fixture proof:
