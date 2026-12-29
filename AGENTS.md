@@ -9,7 +9,7 @@ deployment configuration or blockchain connectivity.
 
 ## Development contract
 
-- Use the approved workspace Node.js 26.13.0 runtime for installs, builds,
+- Use the approved workspace Node.js 26.15.1 runtime for installs, builds,
   tests, packing and publication. The consumer `engines` range is compatibility
   metadata and does not select another workspace runtime.
 

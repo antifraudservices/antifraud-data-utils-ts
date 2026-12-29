@@ -94,6 +94,10 @@
       "types": "./dist/ocean-catalogue.d.ts",
       "default": "./dist/ocean-catalogue.js"
     },
+    "./institutional-publication": {
+      "types": "./dist/institutional-publication.d.ts",
+      "default": "./dist/institutional-publication.js"
+    },
     "./public-offering-catalog": {
       "types": "./dist/public-offering-catalog.d.ts",
       "default": "./dist/public-offering-catalog.js"
