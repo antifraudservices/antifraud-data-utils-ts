@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Evaluate private publication readback against the current and selected versions, the verified publisher scope and the reader's current organization audience.
+
 - Open a bounded encrypted Communication batch through a receiver-owned custody adapter and verify the signed sender, client, audience, recipient, message ID and expiry before resolving its entries.
 
 - Read a JSON:API Communication batch with exact top-level DIDComm attachment bindings. Preserve calendar bytes or a governed file link, and resolve a separate inline operation document before dispatch.

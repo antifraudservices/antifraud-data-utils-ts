@@ -30,6 +30,12 @@ export type InstitutionalPublication = Readonly<{
   publishedAt: string; expiresAt?: string; changedAt: string; actor: string
 }>
 
+/** Scope and recipient references resolved from the reader's current organization authorizations. */
+export type OrganizationPublicationAccess = Readonly<
+  Pick<InstitutionalPublication, 'publisher' | 'organization' | 'jurisdiction' | 'sector'>
+  & {recipients: readonly string[]}
+>
+
 export type InstitutionalPublicationDocument = Readonly<{
   jsonapi: Readonly<{version: '1.1'}>
   data: readonly [Readonly<{
@@ -41,6 +47,8 @@ export type InstitutionalPublicationDocument = Readonly<{
 
 const invalid = () => new TypeError('Invalid institutional publication.')
 type RecordValue = Record<string, unknown>
+const scopeFields = ['publisher', 'organization', 'jurisdiction', 'sector'] as const
+const identityFields = ['id', ...scopeFields, 'topic', 'publishedAt'] as const
 
 function record(value: unknown): RecordValue {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid()
@@ -124,20 +132,51 @@ export function readInstitutionalPublication(input: unknown): InstitutionalPubli
 export function assertInstitutionalPublicationTransition(previous: unknown, next: unknown): void {
   const from = readInstitutionalPublication(previous)
   const to = readInstitutionalPublication(next)
-  const fixed = ['id', 'publisher', 'organization', 'jurisdiction', 'sector', 'topic', 'publishedAt'] as const
   if (from.action === 'withdraw' || to.action === 'publish' || to.previousVersion !== from.version
-    || fixed.some(field => from[field] !== to[field]) || to.changedAt < from.changedAt
+    || identityFields.some(field => from[field] !== to[field]) || to.changedAt < from.changedAt
     || from.audience.type !== to.audience.type) throw invalid()
   if (to.action === 'withdraw' && (from.title !== to.title || from.text !== to.text
     || from.expiresAt !== to.expiresAt || JSON.stringify(from.audience) !== JSON.stringify(to.audience))) throw invalid()
+}
+
+function activeAt(value: InstitutionalPublication, now: string): boolean {
+  return value.action !== 'withdraw' && now >= value.changedAt && (!value.expiresAt || now < value.expiresAt)
+}
+
+/**
+ * Reads a version from the authoritative publication store for a currently
+ * authorized organization reader. The service resolves access from the
+ * authenticated session and current membership records before calling this.
+ */
+export function readOrganizationPublicationVersion(input: Readonly<{
+  current: unknown
+  selected: unknown
+  version: string
+  access?: OrganizationPublicationAccess
+  at: string
+}>): InstitutionalPublication | undefined {
+  const {access} = input
+  if (!access?.recipients.length) return undefined
+  const current = readInstitutionalPublication(input.current)
+  const selected = readInstitutionalPublication(input.selected)
+  const now = instant(input.at)
+  if (selected.version !== input.version
+    || identityFields.some(field => current[field] !== selected[field])
+    || scopeFields.some(field => current[field] !== access[field])
+    || current.audience.type !== 'organization' || selected.audience.type !== 'organization'
+    || selected.changedAt > current.changedAt || !activeAt(current, now) || !activeAt(selected, now)) return undefined
+
+  const authorized = new Set(access.recipients)
+  if (!current.audience.recipients.some(recipient => authorized.has(recipient))
+    || !selected.audience.recipients.some(recipient => authorized.has(recipient))) return undefined
+  return current.version === selected.version ? current : selected
 }
 
 /** Projects the currently valid public version, without internal actor or recipient references. */
 export function projectPublicSpecialAnnouncement(input: unknown, at: string) {
   const value = readInstitutionalPublication(input)
   const now = instant(at)
-  if (value.audience.type !== 'public' || value.action === 'withdraw'
-    || now < value.changedAt || (value.expiresAt && now >= value.expiresAt)) return undefined
+  if (value.audience.type !== 'public' || !activeAt(value, now)) return undefined
   return {
     '@context': 'https://schema.org', '@type': 'SpecialAnnouncement',
     identifier: value.id, version: value.version, publisher: {'@id': value.publisher},
