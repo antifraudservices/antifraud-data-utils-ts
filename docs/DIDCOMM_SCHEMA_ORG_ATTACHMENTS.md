@@ -52,6 +52,36 @@ payload and verifies the original bytes, `%PDF-1.4` header and `%%EOF` marker.
 The same suite proves protected-reference delivery from the canonical
 `SyntheticConfidentialDocumentFixture` and rejects empty or incomplete input.
 
+## Communication batches
+
+`readDidCommCommunicationBatch` reads a message after the calling transport
+has authenticated and decrypted it. `body.data[]` contains one or more
+uniquely identified JSON:API `Communication` resources. A Communication can
+carry text in `meta.claims`. Its `relationships.attachments.data` contains
+`{ "type": "Attachment", "id": "…" }` identifiers for its files. Each
+identifier resolves to one entry in the message's top-level `attachments[]`.
+An iCalendar file uses `text/calendar` and the same inline or governed link
+representation as any other document type.
+
+For index work, `relationships.operationDocument.data` identifies an inline
+`application/vnd.api+json` attachment with a JSON primary document in
+`data.json`. Each entry in the inner document identifies its target and
+specifies a `meta.request` with a logical `method` and a named `operation`.
+The receiving dispatcher owns the permitted names and methods. It resolves
+targets from the current assignment and policy. An entry cannot supply an
+HTTP URL to dispatch its operation.
+
+The reader resolves the complete batch before returning entries. It rejects
+missing, duplicate, shared and unreferenced attachments, including attempts
+to substitute an operation document for a file. The caller verifies file
+digests and approved links, authorizes dispatch and enforces read or write
+permissions. The reader does not fetch links or execute work.
+
+[JSON:API 1.1 relationships](https://jsonapi.org/format/#document-resource-object-relationships)
+and [DIDComm attachments](https://identity.foundation/didcomm-messaging/spec/v2.1/#attachments)
+define the two container formats. The Communication and work conventions
+above are the application profile for these containers.
+
 ## Ownership and tasks
 
 - Canonical contract and fixture proof:

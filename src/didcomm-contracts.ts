@@ -1,5 +1,7 @@
 import type { JsonValue } from './identity-assurance/types.js'
 
+export {readDidCommCommunicationBatch, type CommunicationBatchEntry, type CommunicationBatchOperation} from './didcomm-communication-batch.js'
+
 export const DIDCOMM_PLAINTEXT_JSON_MEDIA_TYPE = 'application/didcomm-plain+json' as const
 
 /** Supported attachment projection. Requiring id and media_type is the consumer profile, not every DIDComm attachment. */
