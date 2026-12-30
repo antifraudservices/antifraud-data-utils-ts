@@ -2,6 +2,26 @@
 import { decodeBase58btc } from './encoding/base58btc.js'
 import { hashCanonicalActorContact } from './encoding/actor-contact-hash.js'
 
+const organizationIdentityZones = new Set(['na', 'eu', 'latam', 'africa', 'apac', 'cn', 'wsa'])
+
+/** Resolve an already verified legal jurisdiction through the operator's approved routing map. */
+export function resolveGovernedOrganizationIdentityChannel(routes: unknown, jurisdiction?: string): string {
+  const entries = routes && typeof routes === 'object' && !Array.isArray(routes) ? Object.entries(routes) : []
+  if (!entries.length || entries.some(([country, zone]) => !/^[A-Z]{2}$/u.test(country)
+    || typeof zone !== 'string' || !organizationIdentityZones.has(zone)
+    || (country === 'CN') !== (zone === 'cn'))) {
+    throw new Error('Invalid governed organization identity routes.')
+  }
+  const normalized = typeof jurisdiction === 'string' ? jurisdiction.trim().toUpperCase() : ''
+  if (!/^[A-Z]{2}(?:-[A-Z0-9]{1,3})?$/u.test(normalized)) {
+    throw new Error('Organization identity requires a verified jurisdiction.')
+  }
+  const country = normalized.slice(0, 2)
+  const zone = entries.find(([key]) => key === country)?.[1]
+  if (!zone) throw new Error('Organization identity jurisdiction has no governed channel.')
+  return `identity-${zone}`
+}
+
 /** Normalizes a full UUID representation; a short display identifier is never an identity. */
 export function normalizeUuid(input: string | undefined): string | undefined {
   if (!input) return undefined
