@@ -154,6 +154,16 @@ contact, assign a role or replace an organization licence or device grant.
 `stableActorIdentifierFromDidWeb` extracts the unchanged opaque employee actor
 component from bare-host and tenant forms, including existing trailing paths.
 It does not validate the DID's authority, role, hash material or contact ownership.
+
+`resolveGovernedOrganizationIdentityChannel` derives the organization identity
+channel from the legal jurisdiction already verified by the caller and a
+trusted country-to-zone map. The map selects the permitted regions, with
+mainland China bound exclusively to `identity-cn`. Missing countries and
+conflicting maps fail closed. The resolver covers legal organizations and
+their organization-scoped relationships. Natural-person identity continues
+to use `identity-global`. Channel membership and writes require the host's
+separate Fabric governance.
+
 The related `organization-credentials` entry point builds compatible reviewed
 admission/domain drafts with email or telephone parties and explicitly supplied
 occupation/authority claims; signing and verification remain outside it.
