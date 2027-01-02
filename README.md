@@ -423,6 +423,13 @@ observation date and trust timestamp. Workforce access requires a dedicated
 assignment. Identity documents and employment contracts stay in their own
 authorized record stores.
 
+Use `decodeOfflineEmploymentEvidencePackage` to open a downloaded employment
+JSON file. It checks the size, exact selection, canonical attestation bytes and
+envelope fields. Pass the decoded evidence to `verifyEmploymentHistory` with
+the independently approved selection and trust policy. The printable PDF
+annex is separate from the signed attestation. Supply the scanned QR pair
+to verify the proof on the printed sheet.
+
 ## Repository boundary
 
 This package contains pure types, vocabulary, JSON Schemas, converters,
