@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.11.0 - 2027-01-02
+
 - Decode downloadable employment evidence packages while preserving exact attestation bytes and independent trust policy.
 
 - Verify selected employer-signed employment periods for one holder using detached two-part proofs and fresh, version-bound status. Return employer and dates without exposing private evidence or granting workforce access.
