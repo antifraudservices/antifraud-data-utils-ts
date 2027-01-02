@@ -37,3 +37,4 @@ export * from './institutional-publication.js'
 export * from './did-document-test-fixtures.js'
 
 export * from './ocean-catalogue.js'
+export * from './employment-history.js'

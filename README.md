@@ -397,6 +397,32 @@ different contracts. For example, EUDI PID defines `birth_date` and
 registered `birthdate` claim. OpenID4VP presents credentials and OpenID4VCI
 issues them; OpenID Identity Assurance describes verified claims and evidence.
 
+## Employment history evidence
+
+An employer can sign an exact dated assertion about its relationship with a
+holder. The assertion can describe a closed employment period or employment
+observed on a particular date. The dates use calendar-day precision, and the
+employer's observed date bounds the period. The agreed role name is optional.
+These fields correspond to the employment relationship and period described by
+Schema.org. [Schema.org EmployeeRole](https://schema.org/EmployeeRole)
+
+Use `encodeEmploymentAttestation` to obtain the exact bytes for the employer's
+detached proof. An independently configured status authority can sign a
+status snapshot for that version using `encodeEmploymentAttestationStatus`.
+The authority that reads the employer's records belongs to the issuing service.
+Its issuance policy must confirm the employer, holder, relationship and dates.
+
+Use `verifyEmploymentHistory` with the authorized holder, ordered selection of
+exact versions and a trust resolver for each employer and version. Supply the
+attestation bytes, both proof QR parts and the signed status snapshot. The
+verifier withholds a complete result for missing evidence, a changed version,
+untrusted signatures or stale or revoked status. A corrected version replaces
+the earlier version of the same employer relationship in the selection. The
+verified summary returns only the selected employer, employment dates,
+observation date and trust timestamp. Workforce access requires a dedicated
+assignment. Identity documents and employment contracts stay in their own
+authorized record stores.
+
 ## Repository boundary
 
 This package contains pure types, vocabulary, JSON Schemas, converters,
