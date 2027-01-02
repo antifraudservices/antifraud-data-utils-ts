@@ -1,6 +1,7 @@
 // Flow contract: each past or ongoing employment period is signed by its own employer.
 // The verifier opens only the chosen versions for the expected holder and discloses the
 // employer and dates after authenticating both QR parts and the version's status.
+// An imported package preserves exact signed bytes and cannot add its own trust policy.
 import assert from 'node:assert/strict'
 import {createHash, randomBytes, randomUUID} from 'node:crypto'
 import test from 'node:test'
@@ -60,6 +61,23 @@ test('verifies two employers while refusing cross-holder, tampered, revoked or i
   const currentFacts = {...facts, endDate: undefined, issuerReference: 'urn:example:employer-b',
     relationshipReference: 'urn:example:employer-b-relationship', startDate: '2026-03-01'}
   const second = await prepare(currentFacts, secondIssuer)
+  const annex = Buffer.from('%PDF-1.7\nsynthetic annex fixture')
+  const packageFields = {version: first.version, attestation: Buffer.from(first.attestation).toString('base64'),
+    qrParts: first.qrParts, snapshot: {bytes: Buffer.from(first.snapshot.bytes).toString('base64'), proof: first.snapshot.proof},
+    annex: annex.toString('base64')}
+  const read = (fields = packageFields) => history.decodeOfflineEmploymentEvidencePackage(Buffer.from(JSON.stringify(fields)))
+  const imported = read()
+  assert.equal(imported.version, first.version)
+  assert.deepEqual(Buffer.from(imported.evidence.attestation), Buffer.from(first.attestation))
+  assert.deepEqual(Buffer.from(imported.printableAnnex), annex)
+  for (const invalid of [
+    {...packageFields, version: second.version},
+    {...packageFields, qrParts: first.qrParts.slice(0, 1)},
+    {...packageFields, snapshot: {...packageFields.snapshot, proof: ''}},
+    {...packageFields, annex: Buffer.from('not a PDF').toString('base64')},
+    {...packageFields, issuers: {self: {}}},
+  ]) assert.throws(() => read(invalid), TypeError)
+  assert.throws(() => history.decodeOfflineEmploymentEvidencePackage(new Uint8Array(2 * 1024 * 1024 + 1)), TypeError)
   const invalidStatus = await second.status({issuedAt: now - 13 * 60 * 60 * 1000})
   const impostorStatus = {...second.snapshot, proof: await secondIssuer.sign(second.snapshot.bytes)}
   const policy = {subjectReference: holder, selectedVersions: [first.version, second.version],
@@ -72,6 +90,7 @@ test('verifies two employers while refusing cross-holder, tampered, revoked or i
     {version: second.version, status: 'verified', issuerReference: currentFacts.issuerReference, startDate: currentFacts.startDate,
       observedOn: currentFacts.observedOn, trustAsOf: now - 20},
   ]})
+  assert.deepEqual(await run([imported.evidence, second]), await run())
   assert.deepEqual(await run([first, second], {...policy, subjectReference: 'urn:example:someone-else'}), {status: 'selection-mismatch'})
   assert.deepEqual(await run([first, first]), {status: 'selection-mismatch'})
   assert.deepEqual(await run([first, {...second, attestation: Buffer.from(Buffer.from(second.attestation).toString() + '\n')}]), {status: 'selection-invalid'})

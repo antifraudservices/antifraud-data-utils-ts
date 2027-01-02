@@ -3,6 +3,7 @@ import canonicalizeModule from 'canonicalize'
 import type {ICryptography} from './cryptography/cryptography-contract.js'
 import {decodePostQuantumDetachedProofQr} from './cryptography/post-quantum-detached-qr.js'
 import {verifyDocumentProofSet} from './document-proof-chain.js'
+import {decodePortableEvidenceBytes} from './portable-evidence-bytes.js'
 import {assertSha3_384EvidenceContentId, buildSha3_384EvidenceContentIdFromDigest} from './identity-assurance/identity-evidence.js'
 import {
   checkOfflineSignerStatus, encodeOfflineSignerStatus, readOfflineSignerStatus,
@@ -48,6 +49,43 @@ type EmploymentHistoryEntry = Readonly<{version: string}> & (
 export type EmploymentHistoryResult =
   | Readonly<{status: 'selection-invalid' | 'selection-mismatch'}>
   | Readonly<{status: 'verified' | 'incomplete'; entries: readonly EmploymentHistoryEntry[]}>
+
+export const maximumOfflineEmploymentEvidencePackageBytes = 2 * 1024 * 1024
+
+/** Read an untrusted downloaded package. Verify evidence against independently held trust before using it. */
+export function decodeOfflineEmploymentEvidencePackage(input: Uint8Array): Readonly<{
+  version: string
+  evidence: Required<EmploymentEvidence>
+  printableAnnex: Uint8Array
+}> {
+  if (!(input instanceof Uint8Array) || !input.length || input.length > maximumOfflineEmploymentEvidencePackageBytes) {
+    throw new TypeError('Invalid offline employment evidence package size.')
+  }
+  const value: unknown = JSON.parse(new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(input))
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 5
+    || !('version' in value) || typeof value.version !== 'string' || !('attestation' in value)
+    || !('snapshot' in value) || !('annex' in value) || !('qrParts' in value)
+    || !Array.isArray(value.qrParts) || value.qrParts.length !== 2
+    || value.qrParts.some(part => typeof part !== 'string' || !part.length || part.length > 16384)) {
+    throw new TypeError('Invalid offline employment evidence package.')
+  }
+  const {version, qrParts, snapshot} = value
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) || Object.keys(snapshot).length !== 2
+    || !('bytes' in snapshot) || !('proof' in snapshot)
+    || typeof snapshot.proof !== 'string' || !snapshot.proof.length || snapshot.proof.length > 16384) {
+    throw new TypeError('Invalid portable employment status evidence.')
+  }
+  const {bytes: attestation} = decodeAttestation(decodePortableEvidenceBytes(value.attestation, 4096))
+  if (version !== contentId(attestation)) throw new TypeError('Employment package version does not match the attestation.')
+  const printableAnnex = decodePortableEvidenceBytes(value.annex, maximumOfflineEmploymentEvidencePackageBytes)
+  if (new TextDecoder().decode(printableAnnex.subarray(0, 5)) !== '%PDF-') {
+    throw new TypeError('Invalid portable employment annex.')
+  }
+  return {version, printableAnnex, evidence: {
+    attestation, qrParts,
+    snapshot: {bytes: decodePortableEvidenceBytes(snapshot.bytes, 16384), proof: snapshot.proof},
+  }}
+}
 
 /** The dates describe the employer's observation. The assertion grants no workforce permissions. */
 export function encodeEmploymentAttestation(attestation: EmploymentAttestation): Uint8Array {
