@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Verify selected employer-signed employment periods for one holder using detached two-part proofs and fresh, version-bound status. Return employer and dates without exposing private evidence or granting workforce access.
+
 - Resolve organization identity channels from verified legal jurisdiction and an approved map, with independent mainland China routing and no implicit fallback.
 
 ## 0.10.0 - 2026-12-29
